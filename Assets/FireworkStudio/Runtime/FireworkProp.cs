@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 
@@ -8,6 +9,7 @@ namespace FireworkStudio
     [RequireComponent(typeof(UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable))]
     public class FireworkProp : MonoBehaviour
     {
+        static readonly int GripGlow = Shader.PropertyToID("_GripGlow");
         public FireworkPropKind kind = FireworkPropKind.Rocket;
         public FireworkPalette palette = FireworkPalette.Mixed;
         [Header("Firework show (old props default to Combined)")]
@@ -48,6 +50,9 @@ namespace FireworkStudio
         public float rocketMinimumTravel = 20.0f;
         SparklerVisual _sparkler;
         RocketTrailVisual _rocketTrail;
+        List<MeshRenderer> _rocketAccents;
+        MaterialPropertyBlock _accentProperties;
+        float _gripGlow;
 
         void Start()
         {
@@ -81,6 +86,11 @@ namespace FireworkStudio
                 _rocketTrail.tail = target;
                 _rocketTrail.palette = palette;
                 _rocketTrail.autoPlay = false;
+                foreach (var renderer in GetComponentsInChildren<MeshRenderer>(true))
+                    if (renderer.sharedMaterial != null && renderer.sharedMaterial.HasProperty(GripGlow))
+                        (_rocketAccents ??= new List<MeshRenderer>()).Add(renderer);
+                if (_rocketAccents != null)
+                    _accentProperties = new MaterialPropertyBlock();
             }
         }
 
@@ -93,7 +103,11 @@ namespace FireworkStudio
 
         void OnDisable()
         {
-            if (kind != FireworkPropKind.Sparkler) return;
+            if (kind != FireworkPropKind.Sparkler)
+            {
+                SetGripGlow(0f);
+                return;
+            }
             StopAllCoroutines();
             if (_sparkler != null) _sparkler.Extinguish(true);
             _activated = false;
@@ -113,12 +127,31 @@ namespace FireworkStudio
 
         void Update()
         {
+            if (_rocketAccents != null)
+            {
+                bool held = _grab.isSelected;
+                float duration = held ? 0.12f : 0.22f;
+                SetGripGlow(Mathf.MoveTowards(_gripGlow, held ? 1f : 0f, Time.deltaTime / duration));
+            }
             if (!_grabbed && !_activated && !(kind == FireworkPropKind.Sparkler && _sparklerReturnPending))
             {
                 var pos = _displayPos;
                 pos.y += Mathf.Sin(Time.time * hoverSpeed) * hoverAmplitude;
                 transform.position = pos;
                 transform.rotation = _displayRot * Quaternion.Euler(0f, Time.time * rotateSpeed, 0f);
+            }
+        }
+
+        void SetGripGlow(float amount)
+        {
+            if (_rocketAccents == null || _gripGlow == amount) return;
+            _gripGlow = amount;
+            foreach (var renderer in _rocketAccents)
+            {
+                if (renderer == null) continue;
+                renderer.GetPropertyBlock(_accentProperties);
+                _accentProperties.SetFloat(GripGlow, amount);
+                renderer.SetPropertyBlock(_accentProperties);
             }
         }
 

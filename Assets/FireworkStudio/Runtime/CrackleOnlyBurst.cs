@@ -12,7 +12,7 @@ namespace FireworkStudio
         static float nextLimitWarning;
         bool ownsSlot;
         ParticleSystem sparks, flashes;
-        Material glow;
+        Material glow, coreGlow;
         CrackleOnlyOptions options;
         List<CrackleOnlyLayout.Pop> plan;
         Color[] colors;
@@ -66,6 +66,10 @@ namespace FireworkStudio
             for(int i=0;i<source.Length;i++) colors[i]=NormalizeHue(source[i]);
             glow=new Material(shader) { name="Crackle Only Glow (owned)" };
             glow.SetFloat("_Intensity",o.emission);
+            glow.SetFloat("_StarAmount",.17f);
+            coreGlow=new Material(glow) { name="Crackle Only Star Cores (owned)" };
+            coreGlow.SetFloat("_StarAmount",.86f);
+            coreGlow.SetFloat("_Intensity",o.emission*1.13f);
             remainingBudget=o.maxParticlesPerShot;
             sparks=Layer("Short colored sparks",o.maxParticlesPerShot,.12f,false);
             flashes=Layer("Distributed pop cores",plan.Count,.015f,true);
@@ -92,7 +96,7 @@ namespace FireworkStudio
             var shape=ps.shape; shape.enabled=false;
             var trails=ps.trails; trails.enabled=false; // no laser-like ribbons, including on re-pops
             var renderer=ps.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial=glow;
+            renderer.sharedMaterial=core ? coreGlow : glow;
             renderer.renderMode=ParticleSystemRenderMode.Billboard;
             renderer.sortMode=ParticleSystemSortMode.None;
             renderer.shadowCastingMode=ShadowCastingMode.Off;
@@ -100,12 +104,12 @@ namespace FireworkStudio
             var col=ps.colorOverLifetime; col.enabled=true;
             var g=new Gradient();
             g.SetKeys(new[]{new GradientColorKey(Color.white,0f),new GradientColorKey(Color.white,1f)},
-                core ? new[]{new GradientAlphaKey(.2f,0f),new GradientAlphaKey(1f,.10f),new GradientAlphaKey(.8f,.3f),new GradientAlphaKey(0f,1f)} :
-                new[]{new GradientAlphaKey(1f,0f),new GradientAlphaKey(.7f,.22f),new GradientAlphaKey(.14f,.35f),new GradientAlphaKey(.85f,.44f),new GradientAlphaKey(.12f,.58f),new GradientAlphaKey(.50f,.67f),new GradientAlphaKey(0f,1f)});
+                core ? new[]{new GradientAlphaKey(.85f,0f),new GradientAlphaKey(1f,.10f),new GradientAlphaKey(.48f,.38f),new GradientAlphaKey(0f,1f)} :
+                new[]{new GradientAlphaKey(1f,0f),new GradientAlphaKey(.83f,.22f),new GradientAlphaKey(.23f,.35f),new GradientAlphaKey(.92f,.44f),new GradientAlphaKey(.15f,.61f),new GradientAlphaKey(.58f,.72f),new GradientAlphaKey(0f,1f)});
             col.color=g;
             var size=ps.sizeOverLifetime; size.enabled=true;
             size.size=new ParticleSystem.MinMaxCurve(1f,new AnimationCurve(
-                new Keyframe(0f,core?.65f:1f),new Keyframe(.12f,1f),new Keyframe(1f,.12f)));
+                new Keyframe(0f,core?.82f:1f),new Keyframe(.12f,1f),new Keyframe(1f,.12f)));
             go.SetActive(true);
             ps.Play(false);
             return ps;
@@ -130,32 +134,32 @@ namespace FireworkStudio
             var ep=new ParticleSystem.EmitParams();
             ep.position=centre;
             ep.velocity=Vector3.zero;
-            ep.startLifetime=Next(.14f,.24f);
-            ep.startSize=Next(.70f,1.05f)*options.sizeMultiplier*(pop.repeat?.8f:1f);
-            ep.startColor=Color.Lerp(tint,Color.white,.12f);
+            ep.startLifetime=Next(.15f,.23f);
+            ep.startSize=Next(1.03f,1.44f)*options.sizeMultiplier*(pop.repeat?.74f:1f);
+            ep.startColor=Color.Lerp(tint,Color.white,.26f);
+            ep.rotation=Next(-25f,25f);
             flashes.Emit(ep,1); remainingBudget--;
             FireworkAudio.Crackle(centre, pop.repeat ? .72f : 1f); // independent pop/re-pop schedule
             FireworkWaterReflection.ReflectCrackle(centre, tint);
             int n=Mathf.Min(remainingBudget,rng.Next(Mathf.Max(3,options.sparksPerPop-2),options.sparksPerPop+1));
+            float phase=Next(0f,Mathf.PI*2f);
             for(int i=0;i<n;i++)
             {
                 ep.position=centre;
-                ep.velocity=OnSphere()*Next(2.0f,5.2f);
-                ep.startLifetime=Next(.38f,.72f);
-                ep.startSize=Next(.32f,.48f)*options.sizeMultiplier;
-                Color c=Color.Lerp(tint,colors[(pop.cluster+i)%colors.Length],.18f);
-                c*=Next(.82f,1f); c.a=1f;
+                float angle=phase+i*2f*Mathf.PI/n;
+                // A small fan reads as one pop from the front and has depth from the side.
+                Vector3 ray=orientation*new Vector3(Mathf.Cos(angle),Mathf.Sin(angle),Next(-.48f,.48f));
+                ep.velocity=ray*Next(2.65f,5.65f);
+                ep.startLifetime=Next(.31f,.61f);
+                ep.startSize=Next(.41f,.64f)*options.sizeMultiplier;
+                Color c=Color.Lerp(tint,colors[(pop.cluster+i)%colors.Length],.26f);
+                c*=Next(.90f,1f); c.a=1f;
                 ep.startColor=c;
                 sparks.Emit(ep,1);
             }
             remainingBudget-=n;
         }
         float Next(float min,float max) { return Mathf.Lerp(min,max,(float)rng.NextDouble()); }
-        Vector3 OnSphere()
-        {
-            float z=Next(-1f,1f), a=Next(0f,2f*Mathf.PI), r=Mathf.Sqrt(Mathf.Max(0f,1f-z*z));
-            return new Vector3(Mathf.Cos(a)*r,z,Mathf.Sin(a)*r);
-        }
         static Color NormalizeHue(Color c)
         {
             if(float.IsNaN(c.r)||float.IsNaN(c.g)||float.IsNaN(c.b)||float.IsInfinity(c.r)||float.IsInfinity(c.g)||float.IsInfinity(c.b))
@@ -169,6 +173,7 @@ namespace FireworkStudio
         {
             if(ownsSlot) { activeBursts=Mathf.Max(0,activeBursts-1); ownsSlot=false; }
             if(glow!=null) Destroy(glow);
+            if(coreGlow!=null) Destroy(coreGlow);
         }
     }
 }

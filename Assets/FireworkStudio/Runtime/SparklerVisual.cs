@@ -13,6 +13,9 @@ namespace FireworkStudio
     [DefaultExecutionOrder(100)]
     public sealed class SparklerVisual : MonoBehaviour
     {
+        const float BaseSparkRate = 203f;
+        const float WritingCoreWidth = 1.36f;
+        const float WritingHaloWidth = 3.7f;
         public Transform tip;
         public bool autoPlay;
         [Tooltip("Legacy local light level; unrelated to emissive particle brightness.")]
@@ -30,6 +33,7 @@ namespace FireworkStudio
         System.Random rng;
         bool built, burning, haveMotionSample, requestedAutoPlay;
         float startTime, burnDuration=24f, nextGlint, nextCore, nextTint, visualEnvelope;
+        float writingEnergy;
         Vector3 lastMotionPoint, referenceLocal;
         int suppressWritingFrames;
         Color currentTint;
@@ -121,15 +125,15 @@ namespace FireworkStudio
             fx=new GameObject("Sparkler FX - tip anchored"); fx.transform.SetParent(tip,false);
             try
             {
-                var point=Glow("Sparkler - hot sparks",0,6.2f);
-                var streak=Glow("Sparkler - short spark trails",1,4.3f);
-                var glitter=Glow("Sparkler - irregular glints",2,7.2f);
-                sparks=Layer("Hot gold sparks",point,185f,new Vector2(.14f,.38f),new Vector2(.65f,2.35f),new Vector2(.011f,.023f)*options.sparkSize,.48f,700);
+                var point=Glow("Sparkler - hot sparks",0,6.6f);
+                var streak=Glow("Sparkler - short spark trails",1,4.7f);
+                var glitter=Glow("Sparkler - irregular glints",2,7.8f);
+                sparks=Layer("Hot gold sparks",point,BaseSparkRate,new Vector2(.15f,.42f),new Vector2(.62f,2.50f),new Vector2(.012f,.026f)*options.sparkSize,.48f,700);
                 var trails=sparks.trails;
                 trails.enabled=true; trails.mode=ParticleSystemTrailMode.PerParticle;
                 trails.ratio=.62f;
                 // Unity interprets this as a fraction of particle lifetime, not seconds.
-                trails.lifetime=.26f; trails.worldSpace=true; trails.dieWithParticles=true;
+                trails.lifetime=.31f; trails.worldSpace=true; trails.dieWithParticles=true;
                 trails.minVertexDistance=.008f; trails.sizeAffectsWidth=true; trails.sizeAffectsLifetime=false;
                 trails.inheritParticleColor=true; trails.widthOverTrail=new ParticleSystem.MinMaxCurve(1f,AnimationCurve.Linear(0,.36f,1,0));
                 sparks.GetComponent<ParticleSystemRenderer>().trailMaterial=streak;
@@ -139,8 +143,8 @@ namespace FireworkStudio
                 var cm=core.main; cm.simulationSpace=ParticleSystemSimulationSpace.Local;
                 var cs=core.shape; cs.enabled=false;
                 BuildSmoke();
-                writingCore=WritingTrail("Light writing core",Glow("Sparkler - writing core",1,5.4f),options.writingWidth);
-                writingHalo=WritingTrail("Light writing halo",Glow("Sparkler - writing halo",1,1.05f),options.writingWidth*3.1f);
+                writingCore=WritingTrail("Light writing core",Glow("Sparkler - writing core",1,5.85f),options.writingWidth*WritingCoreWidth);
+                writingHalo=WritingTrail("Light writing halo",Glow("Sparkler - writing halo",1,1.23f),options.writingWidth*WritingHaloWidth);
                 var lightGO=new GameObject("Local ember light"); lightGO.transform.SetParent(fx.transform,false);
                 flameLight=lightGO.AddComponent<Light>(); flameLight.type=LightType.Point;
                 flameLight.range=1.35f; flameLight.shadows=LightShadows.None; flameLight.intensity=0;
@@ -211,7 +215,9 @@ namespace FireworkStudio
             gc.color=Grad(Color.white,color,new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(1,.08f),new GradientAlphaKey(.25f,.30f),new GradientAlphaKey(1,.48f),new GradientAlphaKey(0,1)});
             var cc=core.colorOverLifetime; cc.enabled=true;
             cc.color=Grad(hot,color,new[]{new GradientAlphaKey(.8f,0),new GradientAlphaKey(.65f,.55f),new GradientAlphaKey(0,1)});
-            var trailColor=Grad(hot,color,new[]{new GradientAlphaKey(.85f,0),new GradientAlphaKey(.48f,.4f),new GradientAlphaKey(0,1)});
+            var trailColor=new Gradient();
+            trailColor.SetKeys(new[]{new GradientColorKey(hot,0),new GradientColorKey(color,.40f),new GradientColorKey(end,1)},
+                new[]{new GradientAlphaKey(.92f,0),new GradientAlphaKey(.59f,.40f),new GradientAlphaKey(.19f,.75f),new GradientAlphaKey(0,1)});
             writingCore.colorGradient=trailColor; writingHalo.colorGradient=trailColor;
             flameLight.color=Color.Lerp(color,new Color(1f,.75f,.46f),.3f);
         }
@@ -255,7 +261,7 @@ namespace FireworkStudio
         }
         public void ResetMotionHistory()
         {
-            haveMotionSample=false; suppressWritingFrames=2;
+            haveMotionSample=false; suppressWritingFrames=2; writingEnergy=0f;
             if(writingCore!=null) { writingCore.emitting=false; writingCore.Clear(); }
             if(writingHalo!=null) { writingHalo.emitting=false; writingHalo.Clear(); }
         }
@@ -272,11 +278,12 @@ namespace FireworkStudio
                 float edge=Mathf.SmoothStep(0,1,elapsed/.16f) * (1-Mathf.SmoothStep(0,1,(progress-.94f)/.06f));
                 visualEnvelope=edge;
                 float jitter=.78f+.22f*Mathf.PerlinNoise(startTime*.17f,Time.time*21f);
-                var em=sparks.emission; em.rateOverTime=185f*options.density*edge*jitter;
+                var em=sparks.emission;
+                em.rateOverTime=BaseSparkRate*options.density*edge*jitter*Mathf.Lerp(1f,1.24f,writingEnergy);
                 if(Time.time>=nextTint && options.tint==SparklerTint.Aurora)
                 { currentTint=options.BaseTint(elapsed); UpdateColors(currentTint); nextTint=Time.time+.14f; }
                 if(Time.time>=nextGlint && edge>.18f)
-                { EmitGlints(); nextGlint=Time.time+Range(.055f,.145f); }
+                { EmitGlints(); nextGlint=Time.time+Range(.070f,.145f)*Mathf.Lerp(1f,.67f,writingEnergy); }
                 if(Time.time>=nextCore && edge>.01f)
                 {
                     var ep=new ParticleSystem.EmitParams();
@@ -305,7 +312,12 @@ namespace FireworkStudio
             float delta=haveMotionSample ? Vector3.Distance(motion,lastMotionPoint) : 0;
             bool discontinuity=haveMotionSample && (delta>options.teleportDistance || dt>.12f);
             if(discontinuity) ResetMotionHistory();
-            bool draw=burning && options.lightWriting && haveMotionSample && !discontinuity && delta/dt>.045f && suppressWritingFrames<=0;
+            float speed=delta/dt;
+            bool draw=burning && options.lightWriting && haveMotionSample && !discontinuity && speed>.045f && suppressWritingFrames<=0;
+            writingEnergy=Mathf.MoveTowards(writingEnergy,draw ? Mathf.InverseLerp(.25f,1.5f,speed) : 0f,dt*8f);
+            float width=options.writingWidth*Mathf.Lerp(1f,1.22f,writingEnergy);
+            writingCore.widthMultiplier=width*WritingCoreWidth;
+            writingHalo.widthMultiplier=width*WritingHaloWidth;
             writingCore.emitting=draw; writingHalo.emitting=draw;
             lastMotionPoint=motion; haveMotionSample=true;
             if(suppressWritingFrames>0) suppressWritingFrames--;
@@ -319,9 +331,10 @@ namespace FireworkStudio
                 Vector3 direction=RandomDirection();
                 ep.position=tip.position+direction*Range(.003f,.018f); // WORLD space, including XR Origin offsets.
                 ep.velocity=direction*Range(.25f,1.15f);
-                ep.startLifetime=Range(.11f,.24f);
-                ep.startSize=Range(.017f,.033f)*options.sparkSize;
-                ep.startColor=Color.Lerp(currentTint,Color.white,Range(.12f,.42f));
+                ep.startLifetime=Range(.13f,.26f);
+                // One larger cross gives each flutter an accent among the fine sparks.
+                ep.startSize=(i==0 ? Range(.034f,.047f) : Range(.019f,.033f))*options.sparkSize;
+                ep.startColor=Color.Lerp(currentTint,Color.white,i==0 ? .38f : Range(.10f,.30f));
                 ep.rotation=Range(0,360f);
                 glints.Emit(ep,1);
             }

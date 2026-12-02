@@ -19,7 +19,7 @@ namespace FireworkStudio
             public Transform follow;
             public FireworkSoundKind kind;
             public double start, end, releaseAt;
-            public float energy, variation;
+            public float energy, variation, flightPitch;
         }
         sealed class Bank
         {
@@ -183,6 +183,7 @@ namespace FireworkStudio
             var v=Reserve(FireworkSoundKind.Flight); if(v==null) return;
             Configure(v,FireworkSoundKind.Flight,clip,projectile.position,1f);
             v.flight=true; v.follow=projectile;
+            v.flightPitch=v.source.pitch;
             v.start=AudioSettings.dspTime;
             v.end=v.start+FireworkAudioSettings.Safe(flightSeconds,2f,.2f,120f);
             v.source.volume=0; v.source.loop=true; v.source.Play();
@@ -209,6 +210,8 @@ namespace FireworkStudio
                 {
                     if(v.follow!=null) v.source.transform.position=v.follow.position;
                     if(v.releaseAt<0 && (v.follow==null || now>=v.end)) v.releaseAt=now;
+                    float ascent=Mathf.Clamp01((float)((now-v.start)/(v.end-v.start)));
+                    v.source.pitch=v.flightPitch*Mathf.SmoothStep(.86f,1.24f,ascent);
                     float envelope=Mathf.Clamp01((float)(now-v.start)/.12f);
                     if(v.releaseAt>=0)
                     {

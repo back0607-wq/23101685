@@ -41,7 +41,7 @@ Shader "FireworkStudio/SparklerGlow"
                 float r2=dot(p,p);
                 float pointGlow=exp2(-r2*24)+.19*exp2(-r2*4.8);
                 float edge=1-smoothstep(.70,1.0,max(abs(p.x),abs(p.y)));
-                float crossed=(exp2(-p.x*p.x*185-p.y*p.y*17)+exp2(-p.y*p.y*185-p.x*p.x*17))*.16;
+                float crossed=(exp2(-p.x*p.x*160-p.y*p.y*8)+exp2(-p.y*p.y*160-p.x*p.x*8))*.48;
                 float ribbon=(exp2(-p.y*p.y*30)+.15*exp2(-p.y*p.y*4.8));
                 ribbon*=1-smoothstep(.68,1.0,abs(p.y));
                 ribbon*=smoothstep(0,.025,i.uv.x)*smoothstep(0,.05,1-i.uv.x);

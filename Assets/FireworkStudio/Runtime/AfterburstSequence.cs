@@ -19,6 +19,7 @@ namespace FireworkStudio.Secondary
         AfterburstSettings settings;
         Material material;
         Material crackleMaterial;
+        Material crackleFlashMaterial;
         Texture2D texture;
         bool reserved;
         FireworkPattern? sourcePattern;
@@ -68,15 +69,16 @@ namespace FireworkStudio.Secondary
             material.SetTexture("_MainTex",texture);
             material.SetFloat("_Intensity",settings.brightness * 2.2f);
             // Independent glow so the main explosion remains untouched.
-            crackleMaterial = new Material(material) { name = "Terminal Crackle Glow (runtime)" };
-            crackleMaterial.SetFloat("_Intensity", settings.terminalGlowIntensity);
+            var terminalShader = Shader.Find("FireworkStudio/CrackleOnlyGlow");
+            crackleMaterial = CreateTerminalMaterial(terminalShader, "Terminal sparks", 0.18f, 1f);
+            crackleFlashMaterial = CreateTerminalMaterial(terminalShader, "Terminal star cores", 0.82f, 1.10f);
             effectRoot = new GameObject("Afterburst - " + settings.style);
             effectRoot.transform.position = origin;
             var layerA = Layer(effectRoot.transform,"Afterburst - colored starlets",0.16f,0.05f);
             var layerB = Layer(effectRoot.transform,"Afterburst - flash points",0.05f,0.20f);
             var layerC = Layer(effectRoot.transform,"Afterburst - falling embers",0.28f,0.48f);
             var crackle = Layer(effectRoot.transform,"Terminal crackle - rapid microbursts",0.10f,0.17f, crackleMaterial);
-            var flashes = Layer(effectRoot.transform,"Terminal crackle - bright terminal pops",0.02f,0.32f, crackleMaterial);
+            var flashes = Layer(effectRoot.transform,"Terminal crackle - bright terminal pops",0.02f,0.32f, crackleFlashMaterial);
             var chosen = sourcePattern.HasValue ? AfterburstStyle.StarSphere : ChooseStyle(settings.style);
             int budget = Mathf.Max(40, settings.maxParticlesPerBurst);
             Coroutine ribbonPops = null;
@@ -103,6 +105,7 @@ namespace FireworkStudio.Secondary
             Destroy(effectRoot, 5.5f);
             Destroy(material, 6f);
             Destroy(crackleMaterial, 6f);
+            Destroy(crackleFlashMaterial, 6f);
             Destroy(texture, 6f);
             Destroy(gameObject, 6.1f);
         }
@@ -143,6 +146,7 @@ namespace FireworkStudio.Secondary
             if (effectRoot != null) Destroy(effectRoot);
             if (material != null) Destroy(material);
             if (crackleMaterial != null) Destroy(crackleMaterial);
+            if (crackleFlashMaterial != null) Destroy(crackleFlashMaterial);
             if (texture != null) Destroy(texture);
         }
 
@@ -183,9 +187,10 @@ namespace FireworkStudio.Secondary
             {
                 position = position,
                 velocity = Vector3.zero,
-                startSize = UnityEngine.Random.Range(0.48f, 0.78f) * settings.sizeMultiplier * settings.terminalSizeMultiplier,
-                startLifetime = UnityEngine.Random.Range(0.11f, 0.20f),
-                startColor = Color.Lerp(tint, Color.white, 0.35f) * settings.terminalSparkBrightness
+                startSize = UnityEngine.Random.Range(0.59f, 0.94f) * settings.sizeMultiplier * settings.terminalSizeMultiplier,
+                startLifetime = UnityEngine.Random.Range(0.15f, 0.22f),
+                startColor = Color.Lerp(tint, Color.white, 0.28f),
+                rotation = UnityEngine.Random.Range(-25f, 25f)
             };
             flashes.Emit(emission, 1);
             FireworkAudio.Crackle(position);
@@ -194,12 +199,23 @@ namespace FireworkStudio.Secondary
             for (int i = 0; i < sparkCount; i++)
             {
                 emission.velocity = UnityEngine.Random.onUnitSphere * UnityEngine.Random.Range(1.8f, 5.5f);
-                emission.startSize = UnityEngine.Random.Range(0.19f, 0.34f) * settings.sizeMultiplier * settings.terminalSizeMultiplier;
+                emission.startSize = UnityEngine.Random.Range(0.24f, 0.41f) * settings.sizeMultiplier * settings.terminalSizeMultiplier;
                 emission.startLifetime = UnityEngine.Random.Range(0.24f, 0.56f);
                 Color flash = Color.Lerp(tint, Color.white, UnityEngine.Random.Range(0.12f, 0.35f));
-                emission.startColor = flash * settings.terminalSparkBrightness * 1.5f;
+                emission.startColor = flash;
                 sparks.Emit(emission, 1);
             }
+        }
+
+        Material CreateTerminalMaterial(Shader shader, string label, float starAmount, float gain)
+        {
+            var result = shader == null ? new Material(material) : new Material(shader);
+            result.name = label;
+            // Material-side HDR preserves the selected hue in the particle color channels.
+            result.SetFloat("_Intensity", settings.terminalGlowIntensity * Mathf.Sqrt(settings.terminalSparkBrightness) * gain);
+            if (shader != null)
+                result.SetFloat("_StarAmount", starAmount);
+            return result;
         }
 
         static AfterburstStyle ChooseStyle(AfterburstStyle setting)

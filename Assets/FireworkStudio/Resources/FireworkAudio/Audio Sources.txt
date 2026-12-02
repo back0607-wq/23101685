@@ -1,0 +1,13 @@
+Firework ascent and burst sound effects
+
+The Unity Flight and Burst WAVs are edited mono adaptations of these Freesound recordings.
+
+- Rocket Launch by qubodup (CC0)
+  https://freesound.org/people/qubodup/sounds/840511/
+- Whistle and Explosion Single_Firework by Rudmer_Rotteveel (CC0)
+  https://freesound.org/people/Rudmer_Rotteveel/sounds/336008/
+- Firework Explosion by LukaCafuka (CC0)
+  https://freesound.org/people/LukaCafuka/sounds/750683/
+
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/

@@ -1,0 +1,18 @@
+Firework Studio preview
+
+Use Unity 6.3 LTS (6000.3.26f1) with URP 17.3.0, Input System 1.20.0,
+XR Interaction Toolkit 3.5.1, XR Hands 1.8.1, XR Core Utilities 2.6.0
+and the OpenXR Plugin 1.17.1. Enable Input System and configure the XR
+provider for the target project. Unity packages and ProjectSettings
+are configured in the receiving project.
+
+Import the .unitypackage with Assets > Import Package > Custom Package.
+Open Assets/VR_23101685 1/vr_23101685.unity for the sample map.
+For your own map, drag Firework Collection or an individual firework from
+Assets/FireworkStudio/Prefabs into a scene with a working XR rig, configured
+Select and Activate actions, an XR Interaction Manager and a MainCamera.
+Grab a firework and press Activate (trigger). Drag Afterburst Settings into
+the scene to use the demo's Combined settings. Use only one settings object.
+
+To match demo Bloom, enable HDR and post-processing on the active URP
+renderer and camera. The demo scene includes its Firework Studio PostFX volume.

@@ -14,9 +14,9 @@ namespace FireworkStudio.EditorTools
     {
         const string Root = "Assets/FireworkStudio";
         const string Generated = Root + "/Generated/Trio";
+        const string RocketModels = Root + "/Models/Rocket";
         static readonly string[] Labels = {"01 - Main Trails", "02 - Crackle Only", "03 - Combined"};
         static readonly FireworkShowMode[] Modes = {FireworkShowMode.TrailsOnly,FireworkShowMode.CrackleOnly,FireworkShowMode.Combined};
-        static readonly Color[] Accents = {new Color(.08f,.64f,.94f),new Color(1f,.39f,.07f),new Color(.64f,.15f,.92f)};
 
         [MenuItem("Tools/Firework Studio/Advanced/Create Three Rockets Only", false, 0)]
         public static void Install()
@@ -54,7 +54,7 @@ namespace FireworkStudio.EditorTools
                 FireworkProp prop;
                 if(child==null)
                 {
-                    prop=MakeRocket(marker.transform,Labels[i],(i-1)*.55f,Accents[i],template);
+                    prop=MakeRocket(marker.transform,Labels[i],(i-1)*.55f,Modes[i],template);
                     prop.showMode=Modes[i];
                     created++;
                     Undo.RegisterCreatedObjectUndo(prop.gameObject,"Create " + Labels[i]);
@@ -90,24 +90,24 @@ namespace FireworkStudio.EditorTools
             return null;
         }
 
-        static FireworkProp MakeRocket(Transform parent,string label,float x,Color accent,FireworkProp template)
+        static FireworkProp MakeRocket(Transform parent,string label,float x,FireworkShowMode mode,FireworkProp template)
         {
             var root=new GameObject(label);
             root.transform.SetParent(parent,false);
             root.transform.localPosition=new Vector3(x,0,0);
             var visual=new GameObject("Visual"); visual.transform.SetParent(root.transform,false);
-            Part(visual.transform,"Stick",PrimitiveType.Cylinder,new Vector3(0,-.20f,0),new Vector3(.006f,.33f,.006f),MaterialAsset("Wood",new Color(.76f,.63f,.40f),.35f,0f));
-            Part(visual.transform,"Body",PrimitiveType.Cylinder,new Vector3(0,.08f,0),new Vector3(.045f,.15f,.045f),MaterialAsset("Red Paper",new Color(.8f,.15f,.18f),.28f,.04f));
-            Material band=MaterialAsset("Band " + label,accent,.42f,.08f);
-            Part(visual.transform,"CapTop",PrimitiveType.Cylinder,new Vector3(0,.21f,0),new Vector3(.047f,.018f,.047f),band);
-            Part(visual.transform,"CapBottom",PrimitiveType.Cylinder,new Vector3(0,-.05f,0),new Vector3(.047f,.018f,.047f),band);
-            Part(visual.transform,"Nose",PrimitiveType.Capsule,new Vector3(0,.26f,0),new Vector3(.026f,.04f,.026f),MaterialAsset("Silver Cap",new Color(.89f,.87f,.90f),.26f,.02f));
+            Material band = AssetDatabase.LoadAssetAtPath<Material>(RocketModels + "/" + mode + " Accent.mat");
+            RocketPart(visual.transform, "Grip", AssetDatabase.LoadAssetAtPath<Material>(RocketModels + "/Graphite Grip.mat"));
+            RocketPart(visual.transform, "Body", AssetDatabase.LoadAssetAtPath<Material>(RocketModels + "/Ivory Shell.mat"));
+            RocketPart(visual.transform, "Crown", band);
+            RocketPart(visual.transform, "Trim", band);
+            RocketPart(visual.transform, "Crystal", AssetDatabase.LoadAssetAtPath<Material>(RocketModels + "/Pearl Crystal.mat"));
             Transform ignition=Point(visual.transform,"IgnitionDirection",new Vector3(0,.29f,0));
             Transform tail=Point(visual.transform,"Tail",new Vector3(0,-.06f,0));
             Transform attach=Point(root.transform,"Grip Attach",new Vector3(0,-.29f,0));
             var rb=root.AddComponent<Rigidbody>(); rb.mass=.15f; rb.useGravity=false; rb.isKinematic=true;
             rb.collisionDetectionMode=CollisionDetectionMode.ContinuousSpeculative; rb.interpolation=RigidbodyInterpolation.Interpolate;
-            var collider=root.AddComponent<CapsuleCollider>(); collider.direction=1; collider.radius=.045f; collider.height=.86f; collider.center=new Vector3(0,-.115f,0);
+            var collider=root.AddComponent<CapsuleCollider>(); collider.direction=1; collider.radius=.078f; collider.height=.76f; collider.center=new Vector3(0,-.09f,0);
             var grab=root.AddComponent<XRGrabInteractable>();
             grab.colliders.Clear(); grab.colliders.Add(collider);
             grab.attachTransform=attach; grab.throwOnDetach=false; grab.useDynamicAttach=true;
@@ -130,6 +130,14 @@ namespace FireworkStudio.EditorTools
             return prop;
         }
 
+        static void RocketPart(Transform parent, string name, Material material)
+        {
+            var part = new GameObject(name);
+            part.transform.SetParent(parent, false);
+            part.AddComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(RocketModels + "/" + name + ".asset");
+            part.AddComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
         static void Part(Transform parent,string name,PrimitiveType type,Vector3 pos,Vector3 size,Material mat)
         {
             var go=GameObject.CreatePrimitive(type); go.name=name;
@@ -140,14 +148,6 @@ namespace FireworkStudio.EditorTools
         static Transform Point(Transform parent,string label,Vector3 pos)
         { var go=new GameObject(label); go.transform.SetParent(parent,false); go.transform.localPosition=pos; return go.transform; }
 
-        static Material MaterialAsset(string label,Color color,float smooth,float metal)
-        {
-            string path=Generated+"/"+label+".mat";
-            var material=AssetDatabase.LoadAssetAtPath<Material>(path);
-            if(material!=null) return material;
-            material=SharedVisuals.CreateLitMaterial(color,smooth,metal);
-            material.name=label; AssetDatabase.CreateAsset(material,path); return material;
-        }
         static void CreateLabel(Transform parent,int i)
         {
             string name="Label "+i;

@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2685979887789619081
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7157690834356651716}
+  - component: {fileID: 1734438734195240226}
+  m_Layer: 0
+  m_Name: Afterburst Settings
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7157690834356651716
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2685979887789619081}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 3.82}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1734438734195240226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2685979887789619081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87d2930d057353619660a002de446341, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FireworkStudio.Secondary.AfterburstSettings
+  enabledAfterburst: 1
+  style: 0
+  startDelay: 0.48
+  sizeMultiplier: 1.2
+  brightness: 1.35
+  density: 0.8
+  tailDuration: 0.65
+  maxParticlesPerBurst: 330
+  simultaneousAfterbursts: 3
+  inheritMainPalette: 1
+  enableTerminalCrackle: 1
+  terminalClusters: 22
+  sparksPerCluster: 9
+  terminalSpreadDelay: 0.5
+  terminalSparkBrightness: 2.7
+  terminalSizeMultiplier: 1.75
+  terminalGlowIntensity: 3.6
+  terminalFirstPopDelay: 1.55
+  terminalRandomness: 0.4
+  customTint: {r: 1, g: 0.46, b: 0.8, a: 1}

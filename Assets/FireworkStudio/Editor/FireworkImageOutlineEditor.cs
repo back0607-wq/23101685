@@ -162,6 +162,7 @@ namespace FireworkStudio.EditorTools
         static Vector2[] Sample(List<(Vector2 start, Vector2 end)> segments)
         {
             if (segments.Count < 8) return Array.Empty<Vector2>();
+            segments = OrderContours(segments);
             var min = segments[0].start;
             var max = min;
             var distances = new float[segments.Count + 1];
@@ -180,15 +181,49 @@ namespace FireworkStudio.EditorTools
             int segment = 0;
             for (int i = 0; i < points.Length; i++)
             {
-                // Vary the sample phase in each arclength interval to avoid row banding.
-                float phase = .17f + .66f * (i * 37 % 89) / 89f;
-                float distance = (i + phase) * total / points.Length;
+                float distance = (i + .5f) * total / points.Length;
                 while (distances[segment + 1] < distance) segment++;
                 var (start, end) = segments[segment];
                 float along = Mathf.InverseLerp(distances[segment], distances[segment + 1], distance);
                 points[i] = (Vector2.Lerp(start, end, along) - centre) / extent;
             }
             return points;
+        }
+
+        static List<(Vector2 start, Vector2 end)> OrderContours(List<(Vector2 start, Vector2 end)> segments)
+        {
+            // Each crossing belongs to the cells on either side of a grid edge.
+            // Walking connected segments lets arclength sampling space dots along each
+            // outline, including long vertical edges that share rows with other edges.
+            var neighbors = new Dictionary<Vector2, (int first, int second)>();
+            void Register(Vector2 point, int segment)
+            {
+                neighbors[point] = neighbors.TryGetValue(point, out var pair) ? (pair.first, segment) : (segment, -1);
+            }
+            for (int i = 0; i < segments.Count; i++)
+            {
+                Register(segments[i].start, i);
+                Register(segments[i].end, i);
+            }
+
+            var ordered = new List<(Vector2 start, Vector2 end)>(segments.Count);
+            var visited = new bool[segments.Count];
+            for (int first = 0; first < segments.Count; first++)
+            {
+                int index = first;
+                Vector2 start = segments[first].start;
+                while (index >= 0 && !visited[index])
+                {
+                    visited[index] = true;
+                    var step = segments[index];
+                    Vector2 end = step.start == start ? step.end : step.start;
+                    ordered.Add((start, end));
+                    var pair = neighbors[end];
+                    index = pair.first == index ? pair.second : pair.first;
+                    start = end;
+                }
+            }
+            return ordered;
         }
     }
 }

@@ -60,6 +60,14 @@ PNG를 선택해 Unity에서 마름모·초승달·나비 폭죽을 새로 만�
 
 [![Unity에서 발사한 마름모·초승달·나비 윤곽 폭죽](docs/media/png-image-fireworks-preview.jpg)](docs/media/png-image-fireworks-demo.mp4)
 
+### 남서울대학교 심볼마크로 테스트
+
+남서울대학교 공식 안내서에서 심볼마크를 가져와 PNG 윤곽 폭죽으로 발사했습니다. 연결된 윤곽을 따라 점을 균일하게 배치하고, 이미지 폭죽에 전용 발광 강도와 짧은 불줄기, 가장자리 반짝임을 적용했습니다. 학교 이름까지 포함한 전체 로고는 작은 획을 읽기 어려워, 움직이는 시연에는 심볼마크를 사용했습니다. [원본 출처 · 남서울대학교 공식 안내서](https://global.nsu.ac.kr/res/pdf/guidebook/guidebook%28EN%29.pdf#page=1)
+
+![Unity에서 발사한 남서울대학교 심볼마크 윤곽 폭죽](docs/media/namseoul-symbol-firework.gif)
+
+[윤곽과 빛 번짐 개선 전후](docs/media/namseoul-symbol-comparison.jpg)
+
 ### 복합형 폭죽 패턴
 
 Unity 재생 모드에서 촬영했습니다. 불꽃 색이 물결처럼 수면에 길게 번지고, 불줄기 끝에서 크랙클이 터질 때 물 위에서도 작게 반짝입니다.

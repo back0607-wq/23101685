@@ -59,9 +59,12 @@ namespace FireworkStudio.EditorTools
                     path.StartsWith(Studio + "/Runtime/", StringComparison.Ordinal) ||
                     path.StartsWith(Studio + "/Resources/", StringComparison.Ordinal) ||
                     path.StartsWith(Studio + "/Shaders/", StringComparison.Ordinal) ||
+                    path.StartsWith(Studio + "/Samples/Image Outline/", StringComparison.Ordinal) ||
                     path.StartsWith(Prefabs + "/", StringComparison.Ordinal));
                 var inputs = paths.Where(path => !AssetDatabase.IsValidFolder(path))
-                    .Concat(new[] { DemoScene, Studio + "/Package Guide.txt" }).ToArray();
+                    .Concat(new[] { DemoScene, Studio + "/Package Guide.txt", Studio + "/Editor/FireworkImageOutlineEditor.cs",
+                        Studio + "/Editor/FireworkPropInspector.cs", Studio + "/Editor/ImageFireworkCreator.cs",
+                        Studio + "/Models/Rocket/Image Outline Accent.mat" }).ToArray();
                 var exportPaths = AssetDatabase.GetDependencies(inputs, true)
                     .Where(path => path.StartsWith("Assets/", StringComparison.Ordinal) && !AssetDatabase.IsValidFolder(path))
                     .ToArray();

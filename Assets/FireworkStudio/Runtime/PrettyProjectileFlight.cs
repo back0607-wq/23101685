@@ -19,12 +19,13 @@ namespace FireworkStudio
         FireworkShowMode showMode = FireworkShowMode.Combined;
         CrackleOnlyOptions crackleOptions;
         Quaternion shapeRotation;
+        FireworkImageOutline imageOutline;
 
         public void Init(Vector3 origin, Vector3 skyPosition, float seconds,
             FireworkPattern selectedPattern, FireworkPalette selectedPalette,
             bool useCustomColor, Color customColor,
             FireworkShowMode mode = FireworkShowMode.Combined,
-            CrackleOnlyOptions options = null, Quaternion? layoutRotation = null)
+            CrackleOnlyOptions options = null, Quaternion? layoutRotation = null, FireworkImageOutline outline = null)
         {
             start = origin;
             target = skyPosition;
@@ -37,6 +38,7 @@ namespace FireworkStudio
             // Snapshot settings: changing the held prop cannot change an in-flight shot.
             crackleOptions = (options ?? new CrackleOnlyOptions()).CopyClamped();
             shapeRotation = layoutRotation ?? Quaternion.identity;
+            imageOutline = outline;
             initialized = true;
             transform.position = start;
             trail = GetComponent<TrailRenderer>();
@@ -62,7 +64,7 @@ namespace FireworkStudio
             float distance = Vector3.Distance(actual, start);
             Debug.Log($"[Firework SKY] BURST at={actual:F2}, rise={rise:F1}m, distance={distance:F1}m, cameraDistance={(Camera.main != null ? Vector3.Distance(actual, Camera.main.transform.position) : -1f):F1}m");
             FireworkBurstDispatcher.Spawn(actual, pattern, palette, custom, chosenColor,
-                showMode, crackleOptions, shapeRotation);
+                showMode, crackleOptions, shapeRotation, imageOutline);
             Destroy(gameObject);
         }
     }

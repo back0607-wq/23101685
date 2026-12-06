@@ -6,8 +6,13 @@ namespace FireworkStudio
     {
         public static void Spawn(Vector3 skyPosition, FireworkPattern pattern, FireworkPalette palette,
             bool useCustomColor, Color customColor, FireworkShowMode mode,
-            CrackleOnlyOptions options, Quaternion orientation)
+            CrackleOnlyOptions options, Quaternion orientation, FireworkImageOutline outline = null)
         {
+            if (outline != null && outline.IsBaked)
+            {
+                ImageOutlineBurst.Spawn(skyPosition, orientation, outline, palette, useCustomColor, customColor, mode);
+                return;
+            }
             if (FireworkShowRules.UsesIndependentCrackle(mode))
             {
                 CrackleOnlyBurst.Spawn(skyPosition, orientation, pattern, palette,

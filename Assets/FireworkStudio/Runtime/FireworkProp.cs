@@ -23,6 +23,8 @@ namespace FireworkStudio
         public float hoverSpeed = 1.3f;
         public float rotateSpeed = 28f;
         [Header("Explosion Style")]
+        [Tooltip("Optional baked PNG outline. When assigned, it takes priority over the built-in pattern.")]
+        public FireworkImageOutline imageOutline;
         public bool randomPattern = true;
         public FireworkPattern fixedPattern = FireworkPattern.Flower;
         public bool randomPalette = true;
@@ -277,7 +279,8 @@ namespace FireworkStudio
             var flight = projectile.AddComponent<PrettyProjectileFlight>();
             flight.Init(origin, skyTarget, Mathf.Max(2.0f, rocketFlightSeconds),
                 ChoosePattern(), chosenPalette, useCustomColor, customColor,
-                showMode, crackleOnly, Quaternion.LookRotation((skyTarget - (camera != null ? camera.transform.position : origin)).normalized, Vector3.up));
+                showMode, crackleOnly, Quaternion.LookRotation((skyTarget - (camera != null ? camera.transform.position : origin)).normalized, Vector3.up),
+                imageOutline);
             Debug.Log($"[Firework SKY] Launch source={name} start={origin:F2}, target={skyTarget:F2}, height={skyTarget.y - origin.y:F1}m, mode={showMode}, camera={((camera != null) ? camera.name : "none")}, scene={gameObject.scene.name}");
         }
 

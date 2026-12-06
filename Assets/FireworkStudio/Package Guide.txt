@@ -16,3 +16,28 @@ the scene to use the demo's Combined settings. Use only one settings object.
 
 To match demo Bloom, enable HDR and post-processing on the active URP
 renderer and camera. The demo scene includes its Firework Studio PostFX volume.
+
+PNG outline fireworks
+
+Open Tools > Firework Studio > Add Image Firework and drop a PNG to place
+a new lime-accented rocket next to the firework display. You can also
+right-click a PNG in Project and choose Firework Studio > Add Image
+Firework to Scene. Save the scene to keep the new object.
+
+To replace the image on a rocket already in the scene:
+
+1. Import a PNG into Assets. Use a transparent silhouette or high-contrast
+   line art on a plain background, up to 4096 pixels per side.
+2. Select a rocket and drag the PNG from Project to Firework Prop >
+   Image Firework > PNG Image. Its outline asset is created or reused
+   automatically. Expand Outline asset and select the referenced asset
+   to preview the points or adjust Sky Size.
+3. The outline will face the launch camera when the rocket bursts.
+   The rocket palette colors the points. Transparent holes and contrasting
+   interior boundaries can appear in the outline.
+4. To try an example, use Cat Outline Firework in
+   Assets/FireworkStudio/Samples/Image Outline.
+
+Drop a different PNG into the same field to swap shapes. If you edit the
+current PNG, use Rebuild Outline to update every rocket sharing its outline
+asset. Use Built-in Pattern restores the rocket's preset patterns.

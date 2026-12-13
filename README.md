@@ -48,6 +48,14 @@ Unity Hub에서 프로젝트를 열고 [메인 씬](Assets/VR_23101685%201/vr_23
 
 ## 🎬 플레이 시연
 
+### 제작자 직접 촬영 · 1인칭 플레이
+
+밤바다 데크에서 기본 폭죽과 스파클러를 집고 발사한 뒤, 블루 아카이브 세리카·시로코의 흰색 선화 폭죽을 시연합니다. 게임 화면과 조작 중의 소리를 담았습니다. [최신 플레이 영상 보기 · 2분 18초](docs/media/player-recorded-fireworks-gameplay.mp4)
+
+[![제작자가 촬영한 밤바다 데크와 스파클러](docs/media/player-recorded-fireworks-preview.jpg)](docs/media/player-recorded-fireworks-gameplay.mp4)
+
+### 기존 플레이 쇼케이스
+
 밤바다와 데크를 둘러본 뒤 폭죽 3종과 스파클러를 시연합니다. **0:25부터** 직접 조작해 촬영한 1인칭 플레이가 이어지며, 폭죽을 집을 때 켜지는 발광과 발사·폭발 소리를 확인할 수 있습니다. [전체 플레이 영상 보기 · 1분 3초](docs/media/firework-showcase-with-first-person.mp4)
 
 ### 폭죽 모델과 그립 발광

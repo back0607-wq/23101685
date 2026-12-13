@@ -72,19 +72,19 @@ PNG를 선택해 Unity에서 마름모·초승달·나비 폭죽을 새로 만�
 | :---: | :---: | :---: |
 | <img src="docs/media/character-firework-before-dots.jpg" width="255" alt="점 입자로 표현한 초기 캐릭터 폭죽"> | <img src="docs/media/character-firework-before-cleanup.jpg" width="255" alt="원본 PNG의 경계를 추출한 캐릭터 폭죽"> | <img src="docs/media/character-firework-cat-ears.png" width="255" alt="눈과 앞머리 겹선을 줄인 최종 흰색 폭죽"> |
 
-| 고양이 귀 캐릭터 | X자 머리핀 캐릭터 |
+| 블루 아카이브 세리카 | 블루 아카이브 시로코 |
 | :---: | :---: |
-| <img src="docs/media/character-firework-cat-ears.png" width="416" alt="고양이 귀와 양손 포즈를 살린 흰색 폭죽"> | <img src="docs/media/character-firework-cross-pin.png" width="416" alt="X자 머리핀과 목도리를 살린 흰색 폭죽"> |
+| <img src="docs/media/character-firework-cat-ears.png" width="416" alt="블루 아카이브 세리카의 고양이 귀와 양손 포즈를 살린 흰색 폭죽"> | <img src="docs/media/character-firework-cross-pin.png" width="416" alt="블루 아카이브 시로코의 X자 머리핀과 목도리를 살린 흰색 폭죽"> |
 
 두 장은 프로젝트 제작자가 공유한 Unity 시연 화면입니다.
 
 ### 남서울대학교 심볼마크로 테스트
 
-남서울대학교 공식 안내서에서 심볼마크를 가져와 PNG 윤곽 폭죽으로 발사했습니다. 연결된 윤곽을 따라 점을 균일하게 배치하고, 이미지 폭죽에 전용 발광 강도와 짧은 불줄기, 가장자리 반짝임을 적용했습니다. 학교 이름까지 포함한 전체 로고는 작은 획을 읽기 어려워, 움직이는 시연에는 심볼마크를 사용했습니다. [원본 출처 · 남서울대학교 공식 안내서](https://global.nsu.ac.kr/res/pdf/guidebook/guidebook%28EN%29.pdf#page=1)
+남서울대학교 공식 안내서의 심볼마크를 최신 연결선 방식으로 다시 발사했습니다. 처음에는 불꽃이 퍼지고, 이어서 파랑·청록 계열의 심볼 윤곽이 완성 크기로 잠깐 나타납니다. 학교 이름을 포함한 전체 로고는 작은 획이 많아 이 시연은 심볼마크로 구성했습니다. [원본 출처 · 남서울대학교 공식 안내서](https://global.nsu.ac.kr/res/pdf/guidebook/guidebook%28EN%29.pdf#page=1)
 
-![Unity에서 발사한 남서울대학교 심볼마크 윤곽 폭죽](docs/media/namseoul-symbol-firework.gif)
+![최신 연결선 방식으로 발사한 남서울대학교 심볼마크 폭죽](docs/media/namseoul-symbol-firework.gif)
 
-[윤곽과 빛 번짐 개선 전후](docs/media/namseoul-symbol-comparison.jpg)
+[이전 점 입자 방식과 최신 연결선 방식 비교](docs/media/namseoul-symbol-comparison.jpg)
 
 ### 복합형 폭죽 패턴
 
